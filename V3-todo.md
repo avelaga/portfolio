@@ -138,6 +138,7 @@ Design and layout are final. Launching is its own step: everything lives on the 
 
 **Analytics and search** (from the GA review, 2026-12-09; GA property 361402937)
 - [x] **(Claude)** Click events in `app/layout.js`: `contact_click` (any mailto), `resume_download` (any PDF), `begin_checkout` (Fourthwall checkout), `outbound_click` (any other site, with `link_domain`); `say_hi` from the Say hi button
+- [x] **(Claude)** In-site page views fixed (`app/layout.js`): from 2026-03-01 only the first page of each visit was recorded (the layout re-sent `gtag('config')`, which GA4 ignores). Pages per visit before 2026-12-09 are undercounted. Leave GA's "page changes based on browser history events" (Admin → Data streams → Enhanced measurement) off, or pages count twice
 - [x] **(Claude)** GA stays off away from abhi.work (localhost, Vercel previews), in browsers that report automation, and in any browser that has opened a page with `?notrack` (`?track` undoes it)
 - [x] **(Claude)** `/software` now goes home (temporary redirect; it went to The World Misses You, where everyone left within a second)
 - [x] **(Claude)** `/sitemap.xml` and `/robots.txt` (`app/sitemap.js`, `app/robots.js`). New public pages go in `PAGES` in `sitemap.js`

@@ -13,20 +13,37 @@ export default function RootLayout({ children }) {
   const lenisRef = useRef(null);
   const sketchRef = useRef(null);
   const dotColorRef = useRef('rgba(0, 0, 0, 0.196)');
+  // The page GA last counted. The first page is counted by the config call in
+  // <head>; in-site navigation is counted here. (Calling config again, as this did
+  // from 2026-03-01 to 2026-12-09, sends nothing: GA4 ignores a repeated config, so
+  // only the first page of each visit was recorded.) The ref also keeps React's
+  // doubled dev effects from counting a page twice.
+  const trackedPathRef = useRef(pathname);
 
   useEffect(() => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
     }
-    if (typeof window.gtag !== 'undefined') {
-      window.gtag('config', 'G-XGMDCDEFQ3', { page_path: pathname });
+    let titleTimer;
+    if (pathname !== trackedPathRef.current) {
+      trackedPathRef.current = pathname;
+      // A moment's wait, so the new page's <title> is in place
+      titleTimer = setTimeout(() => {
+        window.gtag?.('event', 'page_view', {
+          page_location: window.location.href,
+          page_title: document.title,
+        });
+      }, 100);
     }
     // Dot color is themed per page (--grid-dot): black on V2's white pages, light on V3's dark ones
     const frame = requestAnimationFrame(() => {
       const color = getComputedStyle(document.body).getPropertyValue('--grid-dot').trim();
       if (color) dotColorRef.current = color;
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(titleTimer);
+    };
   }, [pathname]);
 
   useEffect(() => {
