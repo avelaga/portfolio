@@ -9,7 +9,9 @@ export default function Editorial() {
   return (
     <GalleryPage
       title="Editorial Work"
-      projectId="editorial"
+      // Not linked from anywhere on the site since 2026-12-06 except hero captions;
+      // kept so it can be relinked, and so old links still work
+      backLabel="Home"
       year="2019"
       subtitle="Work produced for Spark Magazine"
       carousel={sparkMagPicsCarousel}

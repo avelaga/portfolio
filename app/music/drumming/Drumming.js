@@ -12,7 +12,9 @@ export default function Drumming() {
   return (
     <ProjectPage
       title="Drumming"
-      projectId="drumming"
+      // Not linked from anywhere on the site since 2026-12-06 except hero captions;
+      // kept so it can be relinked, and so old links still work
+      backLabel="Home"
       tag="Music"
       year="2018–23"
       subtitle="Drums for Merry Jane & The Fondas, Caladan and Shivering Demons"

@@ -169,8 +169,44 @@ export default function RootLayout({ children }) {
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag() { dataLayer.push(arguments); }
+
+            // Not counted: anywhere but the live domain (localhost, Vercel previews),
+            // automated browsers that say so, and any browser that has visited a page
+            // with ?notrack (undo with ?track)
+            (function () {
+              var off = !/(^|\\.)abhi\\.work$/.test(location.hostname) || navigator.webdriver;
+              try {
+                var q = new URLSearchParams(location.search);
+                if (q.has('notrack')) localStorage.setItem('notrack', '1');
+                if (q.has('track')) localStorage.removeItem('notrack');
+                if (localStorage.getItem('notrack') === '1') off = true;
+              } catch (e) {}
+              if (off) window['ga-disable-G-XGMDCDEFQ3'] = true;
+            })();
+
             gtag('js', new Date());
             gtag('config', 'G-XGMDCDEFQ3');
+
+            // Clicks that page views can't show: emailing, the resume PDF, checkout,
+            // and links off the site. Captured before the page unloads (beacon).
+            function trackLink(e) {
+              var a = e.target.closest && e.target.closest('a[href]');
+              if (!a) return;
+              var url;
+              try { url = new URL(a.href, location.href); } catch (err) { return; }
+              var params = {
+                link_url: url.href,
+                link_text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 100),
+                transport_type: 'beacon'
+              };
+              if (url.protocol === 'mailto:') gtag('event', 'contact_click', params);
+              else if (/\\.pdf$/i.test(url.pathname)) gtag('event', 'resume_download', params);
+              else if (url.hostname === location.hostname) return;
+              else if (url.pathname.indexOf('/cart/checkout') === 0) gtag('event', 'begin_checkout', params);
+              else { params.link_domain = url.hostname; gtag('event', 'outbound_click', params); }
+            }
+            document.addEventListener('click', trackLink, true);
+            document.addEventListener('auxclick', trackLink, true);
           `}
         </Script>
       </head>

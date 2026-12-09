@@ -536,7 +536,10 @@ html.v3-menu-open {
   padding-bottom: 23px;
 
   .v3-intro-line {
-    max-width: 860px;
+    // The full content column, so the design-engineer sentence (2026-12-06) sits on
+    // two lines on desktop (about 75 characters each, the top of the readable 45–75;
+    // fine for two lines, where long lines don't cost much)
+    max-width: none;
   }
 }
 
@@ -637,45 +640,57 @@ html.v3-menu-open {
   }
 }
 
-// Project rows
-
-// Every title stacks (--rows is set from Home.js). The bar height adapts so the
-// full stack never takes more than about half the window: 60px bars on tall
-// windows, thinner bars (and titles) on short ones, never below 34px.
+// Project rows: a deck of whole cards (2026-12-06, useDeck in Home.js). Each card
+// is outlined and sticks whole at --card-top, so it's fully visible while read;
+// the next card slides up over it, and the cards behind step up one title strip
+// each and shrink back. --card-top leaves room above for --deck-slots strips.
 .v3-featured {
-  --row-header: clamp(34px, calc(52svh / var(--rows, 9)), 60px);
-  --stack-slots: calc(var(--rows, 9) - 1);
+  --row-header: clamp(40px, 6.5svh, 58px);
+  --deck-slots: 3;
+  --card-top: calc(var(--stack-top, 0px) + var(--deck-slots) * var(--row-header));
   display: flow-root;
+
+  @media (max-width: 600px) {
+    --row-header: 44px;
+    --deck-slots: 2;
+  }
 }
 
 .v3-row {
-  // The card itself doesn't stick: its title bar does (below). Lets children
-  // inherit --i while taking part in the section's layout directly.
-  display: contents;
-  // How far the hover invert reaches past the column into the page margin
-  --row-bleed: 20px;
+  position: sticky;
+  top: var(--card-top);
+  margin-bottom: 40px;
+  // Solid, so the card in front covers the ones behind
+  border: 1px dotted rgba(255, 255, 255, 0.55);
+  background: $bg;
+  transform-origin: 50% 0;
+  scroll-margin-top: var(--card-top);
+  // The hover invert stays inside the card's outline
+  --row-bleed: 0px;
 }
 
-// Stacking accordion. Cards are often taller than the screen, so only the title
-// bars stick and stack; each card's content scrolls under them and can be read in
-// full. Every title stays in the stack (see .v3-featured for the sizing).
-// Each bar's bottom margin (cancelled by its body's negative top margin) lines all
-// the bars up to release together at the end of the section.
-// Title left, type and year right, on one fixed-height line so the stack lines up
+// Space after the last card, inside the section the cards stick within: lets the
+// last card arrive all the way and hold before the deck leaves
+.v3-deck-runout {
+  height: 35svh;
+}
+
+// Home.js measures where a card sits in the page, unstuck
+.v3-featured.is-measuring .v3-row {
+  position: static;
+  transform: none !important;
+}
+
+// Title left, type and year right, on one fixed-height line, so the strips of the
+// cards behind line up
 .v3-row-header {
-  --slot: min(var(--i), var(--stack-slots));
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
   height: var(--row-header);
-  position: sticky;
-  top: calc(var(--stack-top, 0px) + var(--slot) * var(--row-header));
-  z-index: 2;
-  margin-bottom: calc((var(--stack-slots) - var(--slot)) * var(--row-header));
-  border-top: 1px dotted rgba(255, 255, 255, 0.55);
-  // Transparent: Home.js trims whatever scrolls underneath
-  scroll-margin-top: calc(var(--stack-top, 0px) + var(--slot) * var(--row-header));
+  padding: 0 16px;
   cursor: pointer;
 
   &:focus-visible {
@@ -684,7 +699,7 @@ html.v3-menu-open {
   }
 }
 
-// Stacked bars above the card being read dim, so only the current title stands
+// Cards behind the front one dim their titles, so only the card being read stands
 // out (Home.js toggles .is-stacked). Color only, never opacity: on iOS an opacity
 // fade moves the text onto its own layer, which glitches when toggled quickly.
 .v3-row-header .v3-row-title,
@@ -693,7 +708,7 @@ html.v3-menu-open {
   transition: color 0.7s ease;
 }
 
-.v3-row-header.is-stacked {
+.v3-row.is-stacked .v3-row-header {
   .v3-row-title {
     color: rgba(242, 242, 242, 0.38);
   }
@@ -705,74 +720,14 @@ html.v3-menu-open {
   }
 }
 
-// Touch devices: solid bars. Momentum scrolling outruns the masking script in
-// Home.js, so content would flash through clear bars on a fast flick.
-@media (hover: none) and (pointer: coarse) {
-  .v3-row-header {
-    background: $bg;
+// Each card's photo is capped so the whole card fits below the deck (on phones
+// the text sits under the photo, so it leaves room for that too)
+.v3-featured .v3-card-slides {
+  max-height: calc(100svh - var(--card-top) - var(--row-header) - 40px);
+
+  @media (max-width: 900px) {
+    max-height: calc(100svh - var(--card-top) - var(--row-header) - 210px);
   }
-
-}
-
-// Phone deck (useStackDeck in Home.js): three slots; later bars push the deck up
-// and the top one shrinks and fades out. Only with scroll-driven animations,
-// which move it on the compositor; otherwise phones keep the full stack.
-.v3-stack-band {
-  display: none;
-}
-
-@supports (animation-timeline: scroll()) {
-  // Wider screens: bars sized to the window (Home.js fits the slot count), and each
-  // card's photo capped so all of it fits below a full deck
-  .v3-featured {
-    --row-header: clamp(40px, 6.5svh, 58px);
-  }
-
-  .v3-featured .v3-card-slides {
-    max-height: calc(100svh - var(--stack-top, 0px) - (var(--stack-slots) + 1) * var(--row-header) - 48px);
-  }
-
-  @media (max-width: 600px) {
-    // (doubled class: beats the general phone sizing further down)
-    .v3-featured.v3-featured {
-      --row-header: 44px;
-      --stack-slots: 2;
-    }
-
-    // Fills the strip between the fixed header and the deck (faded in by Home.js)
-    .v3-stack-band {
-      display: block;
-      position: sticky;
-      top: 0;
-      z-index: 3;
-      height: var(--stack-top);
-      margin: 0 calc(-1 * #{$gutter-mobile}) calc(-1 * var(--stack-top));
-      background: $bg;
-      opacity: 0;
-      pointer-events: none;
-    }
-  }
-}
-
-// Phones without scroll-driven animations (older iOS): no stack at all. Each card's
-// bar sticks only while that card is on screen and the next one pushes it up and
-// away, like section headers in iOS lists. Plain sticky, so it holds mid-flick.
-@supports not (animation-timeline: scroll()) {
-  @media (max-width: 600px) {
-    .v3-featured.v3-featured {
-      --stack-slots: 0;
-    }
-
-    .v3-row {
-      display: block;
-    }
-  }
-}
-
-// Home.js measures the bars where they sit in the page
-.v3-featured.is-measuring .v3-row-header {
-  position: static;
-  animation: none !important;
 }
 
 // While a bar is sweeping, page-colored fill under the bleed so the invert has the
@@ -800,12 +755,10 @@ html.v3-menu-open {
 
 .v3-row-body {
   position: relative;
-  z-index: 1;
-  margin-top: calc((var(--stack-slots) - min(var(--i), var(--stack-slots))) * var(--row-header) * -1);
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 40px;
-  padding: 4px 0 40px;
+  padding: 0 16px 16px;
 }
 
 .v3-row--image-right .v3-row-body {
@@ -867,10 +820,6 @@ html.v3-menu-open {
 }
 
 .v3-row-text {
-  // Holds just under the stack beside the photos, so the description stays in
-  // view until the card's photos have passed (side-by-side layout only)
-  position: sticky;
-  top: calc(var(--stack-top, 0px) + (min(var(--i), var(--stack-slots)) + 1) * var(--row-header) + 16px);
   align-self: start;
   display: flex;
   flex-direction: column;
@@ -1087,6 +1036,11 @@ html.v3-menu-open {
 .v3-about-bio {
   grid-area: 1 / 7 / 2 / 10;
   align-self: end;
+}
+
+// The bio and the row-2 block under it read as one text: same type, spacing and links
+.v3-about-bio,
+.v3-about-contact {
   display: flex;
   flex-direction: column;
   gap: 1em;
@@ -1132,91 +1086,11 @@ html.v3-menu-open {
 }
 
 .v3-about-contact {
-  // Row 2, beside the portrait and under the bio, in the bio's column
+  // Row 2, beside the portrait and under the bio, in the bio's column, set like
+  // the bio (the shared rules are on .v3-about-bio, .v3-about-contact above)
   grid-area: 2 / 7 / 3 / 10;
   align-self: start;
   scroll-margin-top: 96px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.v3-form {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-// Off-screen rather than display:none, which some bots skip
-.v3-honeypot {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-
-.v3-form-error {
-  color: $text;
-  font-size: 13px;
-}
-
-.v3-form-sent {
-  color: $text;
-}
-
-.v3-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  font-size: 12px;
-  color: $muted;
-
-  input,
-  textarea {
-    width: 100%;
-    padding: 8px 10px;
-    // Same dotted line as the buttons
-    border: 1px dotted rgba(255, 255, 255, 0.55);
-    border-radius: 0;
-    background: $surface;
-    color: $text;
-    font: inherit;
-    font-size: 14px;
-    resize: vertical;
-
-    &::placeholder {
-      color: $faint;
-    }
-
-    // The line brightens on focus; it stays dotted
-    &:focus {
-      outline: none;
-      border-color: $text;
-    }
-  }
-}
-
-// iOS zooms the page into any field under 16px when it's tapped
-@media (hover: none) and (pointer: coarse) {
-  .v3-field input,
-  .v3-field textarea {
-    font-size: 16px;
-  }
-}
-
-.v3-form-note {
-  font-size: 12px;
-  color: $muted;
-
-  a {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
 }
 
 // Say hi
@@ -1397,6 +1271,27 @@ body:has(.v3--gallery) {
   flex-direction: column;
   gap: 40px;
   padding: 0 $gutter 96px;
+  // Linked into (/this-site#sweep): land with the title bar clear of the
+  // fixed header and the stuck back link
+  scroll-margin-top: 110px;
+}
+
+// A version heading inside a section ("V2 · 2023" on the software page)
+.v3-block-subhead {
+  margin: 0;
+}
+
+// Software page: each tool's way out (GitHub, the live site), in a row
+.v3-software-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+// How the tools were made, said plainly once under the intro
+.v3-software-note {
+  margin: 0;
+  color: $muted;
 }
 
 // Same title bar as the home cards: title left, role and years right, dotted line on top
@@ -1428,27 +1323,319 @@ body:has(.v3--gallery) {
 
 .v3-block-screenshot {
   display: block;
-  width: 100%;
+  // As wide as the column, but never taller than the window, so a tall screen
+  // (a portrait editor, a phone) is still seen whole at once; it shrinks and
+  // hangs from the left edge instead
+  width: auto;
+  max-width: 100%;
+  max-height: 85svh;
   height: auto;
   border: 1px solid $line;
 }
 
-// Text and a screen side by side, both hung from the same top edge
+// Words, then the screen they describe (2026-12-06). Side by side, half and half,
+// short text always left an empty block under it; stacked, the spare space sits
+// to the right of the text, where it reads as margin, and the screen gets the
+// whole column, big enough to see the detail
 .v3-block-beside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+// A chapter on a band (Section band): the slightly lighter surface grey, edge to
+// edge, covering the dot grid. A change of tone marks the page's second part, the
+// flat way dark interfaces show layers. Panels inside stay the page colour
+.v3-block-section--band {
+  padding-top: 56px;
+  margin-bottom: 96px;
+  background: $surface;
+}
+
+// Decisions side by side (Decisions): one panel, columns divided by dotted rules
+.v3-decisions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px dotted rgba(255, 255, 255, 0.55);
+  background: $bg;
+
+  .v3-decision {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+
+    & + .v3-decision {
+      border-left: 1px dotted rgba(255, 255, 255, 0.55);
+    }
+  }
+
+  .v3-block-subhead {
+    margin: 0;
+  }
+
+  .v3-block-text {
+    margin: 0;
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+
+    .v3-decision + .v3-decision {
+      border-left: 0;
+      border-top: 1px dotted rgba(255, 255, 255, 0.55);
+    }
+  }
+}
+
+// ── Hierarchy trial (2026-12-09, HierarchyTrial.js, design system page only) ──
+// Steps 1-4 of the hierarchy audit, applied when the page has .is-hierarchy:
+// 1. Each line has one job: dotted lines only start a chapter; panels group by
+//    tone (one step up from the page), not by outline
+// 2. Item titles are headings (white, bold, body size), not grey label caps;
+//    the label caps are left for metadata only
+// 3. A spacing scale: tight inside a group, 40px between groups, 160px between
+//    chapters
+// 4. Order: title, then the lede; the AI note moves into the facts
+.v3-trial-only {
+  display: none !important;
+}
+
+.v3.is-hierarchy {
+  .v3-trial-only {
+    display: flex !important;
+  }
+
+  .v3-gallery-statement {
+    display: none;
+  }
+
+  // 1. Tone, not outline
+  .v3-overview {
+    border: 0;
+    background: $surface;
+  }
+
+  .v3-spec-rail {
+    border-left: 0;
+    background: #1b1b1b;
+  }
+
+  .v3-spec + .v3-spec {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .v3-decisions {
+    gap: 16px;
+    border: 0;
+    background: none;
+
+    .v3-decision {
+      background: $surface;
+    }
+
+    .v3-decision + .v3-decision {
+      border: 0;
+    }
+  }
+
+  .v3-block-stub {
+    border: 0;
+    background: $surface;
+  }
+
+  // The band was a second tone on top of these; off in the trial
+  .v3-block-section--band {
+    background: none;
+    padding-top: 0;
+    margin-bottom: 0;
+  }
+
+  // 2. Item titles as headings
+  .v3-decision .v3-block-subhead {
+    font-family: $font-bold;
+    font-size: 16px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: $text;
+  }
+
+  // 3. Spacing scale: chapters far apart, their titles a clear second tier
+  .v3-block-section {
+    padding-bottom: 160px;
+  }
+
+  .v3-block-section-title {
+    font-size: clamp(26px, 3vw, 40px);
+  }
+
+  .v3-block-section-header {
+    height: 76px;
+  }
+
+  .v3-decision {
+    gap: 10px;
+  }
+}
+
+// Dev-only trial switch. A tool, so plain readable type
+.v3-trial-switch {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  background: #1c1c1c;
+  border: 1px solid #444;
+  color: #f2f2f2;
+  font: 13px/1.3 'Nimbus Sans', Arial, sans-serif;
+  cursor: pointer;
+}
+
+// Write-up opening (Lede): one plain sentence at display size, in the home intro's face
+.v3-block-lede {
+  max-width: 1100px;
+  margin: 0;
+  font-family: $font-wide;
+  font-size: clamp(22px, 2.3vw, 30px);
+  line-height: 1.35;
+  color: $text;
+}
+
+// Prose and facts in one card-like panel (Overview): text at its reading width,
+// the spec rail filling the rest of the column, divided by the dotted line
+.v3-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) minmax(220px, 1fr);
+  border: 1px dotted rgba(255, 255, 255, 0.55);
+  background: $bg;
+
+  .v3-overview-text {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px;
+
+    .v3-block-text {
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.v3-spec-rail {
+  margin: 0;
+  padding: 8px 24px;
+  border-left: 1px dotted rgba(255, 255, 255, 0.55);
+
+  @media (max-width: 900px) {
+    border-left: 0;
+    border-top: 1px dotted rgba(255, 255, 255, 0.55);
+  }
+}
+
+// One fact a row, label over value, rows divided by the dotted line
+.v3-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+
+  & + & {
+    border-top: 1px dotted rgba(255, 255, 255, 0.3);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(242, 242, 242, 0.85);
+  }
+
+  a {
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-underline-offset: 4px;
+  }
+}
+
+// Close-ups under the screens (Details): side by side, each with a label caption
+.v3-block-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 40px;
   align-items: start;
+
+  .v3-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .v3-block-screenshot {
+    width: 100%;
+    max-height: none;
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+// Two screens side by side (ScreenPair): two thirds and one third, tops aligned
+.v3-block-screen-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  margin-top: 12px;
+
+  .v3-block-screenshot {
+    width: 100%;
+    max-height: none;
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+// A stand-in fills the column, shorter than a real screen so a page of them
+// stays scannable
+.v3-block-beside > .v3-block-stub,
+.v3-block-section > .v3-block-stub {
+  width: 100%;
+  max-height: 50svh;
 }
 
 .v3-block-beside-text {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  // Stays beside its screen while a tall one scrolls past, just under the fixed
-  // header, so the words and the screen they explain stay together
-  position: sticky;
-  top: 110px;
+  // On a solid panel with the dotted outline, like a home card (2026-12-09): the
+  // dot grid behind body text competes with the letters; the panel keeps the
+  // words on a clean surface while the grid still shows around it
+  align-self: flex-start;
+  max-width: calc(720px + 2 * 24px + 2px);
+  padding: 22px 24px;
+  border: 1px dotted rgba(255, 255, 255, 0.55);
+  background: $bg;
+
+  @media (max-width: 600px) {
+    padding: 16px;
+  }
+  // Scrolls with the page (2026-12-06). It used to hold still beside a tall screen
+  // until the screen passed, which felt like the page had stuck
 
   .v3-block-text {
     margin: 0;
@@ -1640,12 +1827,7 @@ $rule: 1px dotted rgba(255, 255, 255, 0.55);
 
 @media (max-width: 900px) {
   .v3-block-beside {
-    grid-template-columns: 1fr;
     gap: 24px;
-  }
-
-  .v3-block-beside-text {
-    position: static;
   }
 }
 
@@ -2219,9 +2401,20 @@ $rule: 1px dotted rgba(255, 255, 255, 0.55);
     grid-area: auto;
   }
 
-  .v3-about-bio {
+  .v3-about-bio,
+  .v3-about-contact {
     text-align: left;
   }
+
+  // One column: the bio and its second half (career, then the address) stay
+  // together under the stage photo, with the drum photo and portrait after them,
+  // rather than splitting the text. The second half follows at the bio's own
+  // paragraph spacing (1em), not the grid's 20px gap
+  .v3-about-live { order: 1; }
+  .v3-about-bio { order: 2; }
+  .v3-about-contact { order: 3; margin-top: calc(1em - 20px); }
+  .v3-about-drums { order: 4; }
+  .v3-about-portrait { order: 5; }
 
   .v3-merch-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2296,24 +2489,22 @@ $rule: 1px dotted rgba(255, 255, 255, 0.55);
     gap: 6px 12px;
   }
 
-  .v3-featured {
-    --row-header: clamp(30px, calc(50svh / var(--rows, 9)), 46px);
-  }
 
   // No side margin for photos on phones: cards, media and dividers run edge to
   // edge (text keeps a small inset), like V2's mobile layout
-  // Bars run edge to edge on phones
+  // Inside the card's outline: a tighter inset on phones
   .v3-row-header {
-    margin-left: -$gutter-mobile;
-    margin-right: -$gutter-mobile;
-    padding: 0 $gutter-mobile;
+    padding: 0 12px;
+  }
+
+  .v3-row-body {
+    padding: 0 12px 12px;
   }
 
   .v3-row-sweep {
     inset: 0;
   }
 
-  .v3-row-media,
   .v3-block-pair,
   .v3-videos {
     margin-left: -$gutter-mobile;
@@ -2325,7 +2516,6 @@ $rule: 1px dotted rgba(255, 255, 255, 0.55);
   // frame (phoneFocus in app/data/v3.js)
   .v3-card-slides {
     aspect-ratio: 4 / 5;
-    max-height: none;
 
     img {
       object-position: var(--phone-focus, 50% 50%);
@@ -2353,8 +2543,13 @@ $rule: 1px dotted rgba(255, 255, 255, 0.55);
   // covers the sentence (up to four lines at 320px) plus the space above it,
   // and the lower floor keeps small phones from pushing it off the screen
   .v3-hero--home {
-    --peek: 150px;
+    // Six lines of the 2026-12-06 sentence at 390px, seven at 320px
+    --peek: 185px;
     min-height: max(calc(100svh - var(--peek)), 380px);
+
+    @media (max-width: 359px) {
+      --peek: 205px;
+    }
   }
 
   .v3-section.v3-home-intro {
@@ -2436,4 +2631,18 @@ $rule: 1px dotted rgba(255, 255, 255, 0.55);
   }
 
 
+}
+
+// A screen not supplied yet (ScreenStub in ProjectBlocks, and a card with no
+// photo): a dotted box at screenshot proportions naming what goes there.
+// Temporary, so it uses the site's one line style and nothing else
+.v3-block-stub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  padding: 24px;
+  border: 1px dotted $line;
+  color: $muted;
+  text-align: center;
 }

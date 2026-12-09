@@ -3,7 +3,7 @@ import { pageMeta } from '../lib/meta';
 
 export const metadata = pageMeta({
   title: 'Spool',
-  description: 'A calm, self-hosted viewer for my film photography archive, running on a Raspberry Pi next to the NAS that holds it.',
+  description: 'A self-hosted viewer for browsing film photo archives roll by roll.',
   image: '/og/spool.jpg',
   path: '/spool',
 });

@@ -23,9 +23,61 @@ export const elsewhereLinks = [
   { label: 'Instagram', href: 'https://www.instagram.com/abhi.velaga/' },
   { label: 'Spotify', href: 'https://open.spotify.com/artist/7JCVu8JTFAFrHqnYnGVPhi?si=wAs1clwUTiqOqS8e8RUJqg' },
   { label: 'Resume', href: '/resume', internal: true },
+  // How this site was built (2026-12-06): reached only from here, never a home card
+  { label: 'This site', href: '/this-site', internal: true },
 ];
 
+// The home card stack, in order (2026-12-06): the design engineering work first,
+// then the creative archive it comes from. Spool leads into Photo portfolio.
+// Track Dog Racing (tag 'Client') stays out until its site ships.
 export const projects = [
+  {
+    // Built at Biorce; Aika, their main product, uses it. Screens are stubbed
+    // until Abhi supplies sanitized ones
+    id: 'biorce-design-system',
+    tag: 'Software',
+    year: '2026',
+    title: 'Biorce Design System',
+    description: 'The design system I built from scratch at Biorce, used across our clinical trial platform.',
+    link: { label: 'View', href: '/biorce-design-system' },
+    lead: null,
+    images: [],
+  },
+  {
+    id: 'pebble',
+    tag: 'Software',
+    year: '2026',
+    title: 'Pebble',
+    description: 'A minimalist, self-hosted headless blog CMS built on serverless infrastructure.',
+    // Straight to the repo (2026-12-09): the README is the best version of it.
+    // /pebble stays in the code, unlinked, in case it comes back
+    link: { label: 'GitHub', href: 'https://github.com/avelaga/pebble', external: true },
+    lead: '/images/software/pebble/card-posts-dark.webp',
+    images: ['/images/software/pebble/card-editor-dark.webp'],
+  },
+  {
+    // Right before Photo portfolio: the tool that holds his film archive leads
+    // into the archive itself, the engineer-to-photographer bridge
+    id: 'spool',
+    tag: 'Software',
+    year: '2026',
+    title: 'Spool',
+    description: 'A self-hosted viewer for browsing film photo archives roll by roll.',
+    // Straight to the repo (2026-12-09), as Pebble. /spool stays in the code, unlinked
+    link: { label: 'GitHub', href: 'https://github.com/avelaga/spool', external: true },
+    lead: '/images/software/spool/card-grid.webp',
+    images: ['/images/software/spool/card-rolls.webp'],
+  },
+  {
+    id: 'portfolio',
+    tag: 'Photo',
+    year: null,
+    title: 'Photo portfolio',
+    description: 'Selected works spanning photo series, portraits, night, and architectural photography.',
+    link: { label: 'View', href: '/portfolio' },
+    lead: '/images/photos/portfolio/p6.webp',
+    images: ['/images/photos/portfolio/p15.webp', '/images/photos/portfolio/p14.webp', '/images/photos/portfolio/p13.webp', '/images/photos/portfolio/p1.webp'],
+  },
   {
     id: 'miami-vice',
     tag: 'Photo',
@@ -36,17 +88,16 @@ export const projects = [
     lead: '/images/photos/miami/miami1.webp',
     images: ['/images/photos/miami/miami3.webp', '/images/photos/miami/miami4.webp', '/images/photos/miami/miami5.webp', '/images/photos/miami/miami6.webp'],
   },
-  // Hidden until the Track Dog Racing site ships
-  // {
-  //   id: 'track-dog-racing',
-  //   tag: 'Client',
-  //   year: '2026',
-  //   title: 'Track Dog Racing',
-  //   description: 'A website rebuild and marketing for Track Dog Racing, with design, engineering and direction under one roof. In progress.',
-  //   link: null,
-  //   lead: null,
-  //   images: [null, null, null],
-  // },
+  {
+    id: 'user-void',
+    tag: 'Photo',
+    year: '2019',
+    title: 'User Void',
+    description: 'A photo series that documents a group of computer science students, illuminating a community rarely seen by outsiders.',
+    link: { label: 'View', href: '/uservoid' },
+    lead: '/images/photos/uservoid/uservoid2.webp',
+    images: ['/images/photos/uservoid/uservoid8.webp', '/images/photos/uservoid/uservoid9.webp', '/images/photos/uservoid/uservoid1.webp', '/images/photos/uservoid/uservoid6.webp'],
+  },
   {
     id: 'youtube',
     tag: 'Video',
@@ -65,57 +116,6 @@ export const projects = [
     ],
   },
   {
-    id: 'portfolio',
-    tag: 'Photo',
-    year: null,
-    title: 'Photo portfolio',
-    description: 'Selected works spanning photo series, portraits, night, and architectural photography.',
-    link: { label: 'View', href: '/portfolio' },
-    lead: '/images/photos/portfolio/p6.webp',
-    images: ['/images/photos/portfolio/p15.webp', '/images/photos/portfolio/p14.webp', '/images/photos/portfolio/p13.webp', '/images/photos/portfolio/p1.webp'],
-  },
-  // {
-  //   id: 'spool',
-  //   tag: 'Software',
-  //   year: '2026',
-  //   title: 'Spool',
-  //   description: 'A calm, self-hosted viewer for my film photography archive, running on a Raspberry Pi next to the NAS that holds it.',
-  //   link: { label: 'View', href: '/spool' },
-  //   lead: '/images/software/spool/card-grid.webp',
-  //   images: ['/images/software/spool/card-rolls.webp'],
-  // },
-  {
-    id: 'indulgent',
-    tag: 'Music',
-    year: '2015–now',
-    title: 'Indulgent',
-    description: 'My solo music project in which I write and perform every part: vocals, drums, guitar, and bass.',
-    link: { label: 'View', href: '/music/indulgent' },
-    lead: '/images/music/indulgent/indulgentlive.webp',
-    images: ['/images/music/indulgent/guitar2.webp', '/images/music/indulgent/noDrive.webp'],
-  },
-  {
-    id: 'editorial',
-    tag: 'Photo',
-    year: null,
-    title: 'Editorial work',
-    description: 'Work produced for and published in Spark Magazine.',
-    link: { label: 'View', href: '/editorial' },
-    // The Spark shots as cropped for the hero, copied so the card keeps them if the hero changes
-    lead: '/images/photos/published/hero-spark3.webp',
-    images: ['/images/photos/published/hero-spark1.webp', '/images/photos/published/hero-spark-cover.webp'],
-  },
-  {
-    id: 'user-void',
-    tag: 'Photo',
-    year: '2019',
-    title: 'User Void',
-    description: 'A photo series that documents a group of computer science students, illuminating a community rarely seen by outsiders.',
-    link: { label: 'View', href: '/uservoid' },
-    lead: '/images/photos/uservoid/uservoid2.webp',
-    images: ['/images/photos/uservoid/uservoid8.webp', '/images/photos/uservoid/uservoid9.webp', '/images/photos/uservoid/uservoid1.webp', '/images/photos/uservoid/uservoid6.webp'],
-  },
-  {
     id: 'the-world-misses-you',
     tag: 'Installation',
     year: '2022',
@@ -126,14 +126,31 @@ export const projects = [
     images: ['/images/software/dadalab/dadalab1.webp', '/images/software/dadalab/dadalab2.webp'],
   },
   {
-    id: 'pebble',
-    tag: 'Software',
-    year: '2026',
-    title: 'Pebble',
-    description: 'A minimalist, self-hosted headless blog CMS built on serverless infrastructure.',
-    link: { label: 'View', href: '/pebble' },
-    lead: '/images/software/pebble/card-posts-dark.webp',
-    images: ['/images/software/pebble/card-editor-dark.webp'],
+    id: 'indulgent',
+    tag: 'Music',
+    year: '2015–now',
+    title: 'Indulgent',
+    description: 'My solo music project in which I write and perform every part: vocals, drums, guitar, and bass.',
+    link: { label: 'View', href: '/music/indulgent' },
+    lead: '/images/music/indulgent/indulgentlive.webp',
+    images: ['/images/music/indulgent/guitar2.webp', '/images/music/indulgent/noDrive.webp'],
+  },
+];
+
+// Projects with their own page but no home card (2026-12-06). Hero captions and
+// links still find them; nothing on the site links to them now (2026-12-06),
+// but the pages stay so they can be relinked and old links keep working.
+export const pageOnlyProjects = [
+  {
+    id: 'editorial',
+    tag: 'Photo',
+    year: null,
+    title: 'Editorial work',
+    description: 'Work produced for and published in Spark Magazine.',
+    link: { label: 'View', href: '/editorial' },
+    // The Spark shots as cropped for the hero, copied so the card keeps them if the hero changes
+    lead: '/images/photos/published/hero-spark3.webp',
+    images: ['/images/photos/published/hero-spark1.webp', '/images/photos/published/hero-spark-cover.webp'],
   },
   {
     id: 'drumming',
@@ -188,8 +205,10 @@ const heroProjectIds = {
   spark1: 'editorial',
   spark2: 'editorial',
   spark3: 'editorial',
+  // Miami Vice frames (MiamiVice.js names them)
+  kitchen: 'miami-vice',
 };
-export const heroProject = (name) => projects.find((p) => p.id === (heroProjectIds[name] ?? 'portfolio'));
+export const heroProject = (name) => [...projects, ...pageOnlyProjects].find((p) => p.id === (heroProjectIds[name] ?? 'portfolio'));
 
 // Each entry is a picked file name; the compressed versions are the clip with a
 // poster frame beside it, or the photo as .webp

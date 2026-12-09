@@ -12,6 +12,7 @@ export default function Hi() {
   const buttonClicked = () => {
     setLoading(true);
     setStatus(null);
+    window.gtag?.('event', 'say_hi');
     const url = "https://hi-led-worker.abvelaga.workers.dev";
     fetch(url)
       .then(res => {

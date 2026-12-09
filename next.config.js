@@ -41,7 +41,10 @@ const nextConfig = (phase) => ({
     return [
       // V2 URLs that moved in V3: keep old links working, permanently
       { source: '/music', destination: '/music/indulgent', permanent: true },
-      { source: '/software', destination: '/the-world-misses-you', permanent: true },
+      // V2's software list. It went to The World Misses You, but visitors expecting a
+      // list of projects left at once, so since 2026-12-09 it goes home. Not permanent:
+      // browsers cache permanent redirects, and the old one may still be cached for some
+      { source: '/software', destination: '/', permanent: false },
       { source: '/photo', destination: '/portfolio', permanent: true },
       { source: '/published', destination: '/editorial', permanent: true },
       // Merry Jane & The Fondas and Live drumming merged into one page (2026-11-07)

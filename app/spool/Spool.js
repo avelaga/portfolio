@@ -2,7 +2,7 @@
 
 import ProjectPage from '../components/v3/ProjectPage';
 import Button from '../components/v3/Button';
-import { Section, TextBeside, BodyText } from '../components/v3/ProjectBlocks';
+import { Section, TextBeside, BodyText, Lede, Overview, Screenshot } from '../components/v3/ProjectBlocks';
 import { EXTERNAL_ARROW } from '../components/v3/arrows';
 
 const REPO = 'https://github.com/avelaga/spool';
@@ -17,10 +17,16 @@ export default function Spool() {
       projectId="spool"
       tag="Software"
       year="2026"
-      statement={<Button href={REPO} external>View on GitHub <span aria-hidden="true">{EXTERNAL_ARROW}</span></Button>}
     >
       <Section>
-        <TextBeside screenshot={{ src: '/images/software/spool/grid.webp', alt: "Spool on desktop: filters above a roll of frames, with the timeline down the right edge", priority: true }}>
+        {/* Write-up template (2026-12-09): lede, prose beside a spec rail, then the screen */}
+        <Lede>A viewer for my ~6,000 film scans, browsed roll by roll.</Lede>
+        <Overview specs={[
+          ['Role', 'Design and code'],
+          ['Stack', 'Next.js, Node’s built-in SQLite, sharp, Docker'],
+          ['Runs on', 'A Raspberry Pi beside the NAS that holds the scans'],
+          ['Code', <a key="gh" href={REPO} target="_blank" rel="noopener noreferrer">GitHub {EXTERNAL_ARROW}</a>],
+        ]}>
           <BodyText>
             Spool is a calm, self-hosted viewer for a film photography archive. Point it at the folders of scans you already have, and it becomes a fast, filterable archive you browse roll by roll. It&rsquo;s read-only: it never moves, renames or writes a single file in your archive.
           </BodyText>
@@ -30,7 +36,8 @@ export default function Spool() {
           <BodyText>
             Your folder names become the filters: format, film stock, black and white or colour, and year all come from how you already name your folders, and each dated folder is a roll. It shows one clean JPEG per frame, hides raw scans and duplicates, and new scans copied onto the NAS appear within minutes.
           </BodyText>
-        </TextBeside>
+        </Overview>
+        <Screenshot src="/images/software/spool/grid.webp" alt="Spool on desktop: filters above a roll of frames, with the timeline down the right edge" priority />
       </Section>
 
       <Section title="Setup and usage">

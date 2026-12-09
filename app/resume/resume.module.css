@@ -90,7 +90,9 @@
 
 /* ── Bio ── */
 
-.bio {
+/* Scoped under .content so it outranks the site-wide `.v3 p { margin: 0 }`,
+   which otherwise removed the gap between the summary and Skills */
+.content .bio {
   font-size: 13px;
   color: var(--muted);
   line-height: 1.6;
