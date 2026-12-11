@@ -70,7 +70,12 @@ function openCardLink(e) {
   if (e.target.closest('a, button')) return;
   // Selecting text in the description isn't a click
   if (window.getSelection()?.toString()) return;
-  const link = e.currentTarget.querySelector('.v3-row-link');
+  followCardLink(e.currentTarget, e);
+}
+
+// Hand a click to the card's one real link, keeping cmd/ctrl-click for a new tab
+function followCardLink(within, e = {}) {
+  const link = within.closest('.v3-row').querySelector('.v3-row-link');
   link?.dispatchEvent(new MouseEvent('click', {
     bubbles: true,
     cancelable: true,
@@ -84,6 +89,11 @@ function openCardLink(e) {
 export default function ProjectRow({ project, index, imageSide, onSelect }) {
   const { id, tag, year, title, description, link } = project;
   const sweep = useSweep();
+  const activateTitle = (header, e) => {
+    const uncovered = !header.closest('.v3-row').style.transform;
+    if (link && uncovered) followCardLink(header, e);
+    else onSelect();
+  };
 
   return (
     // --i offsets each card's sticky position so the headers stack instead of overlapping
@@ -94,11 +104,14 @@ export default function ProjectRow({ project, index, imageSide, onSelect }) {
         role="button"
         tabIndex={0}
         aria-label={`Go to ${title}`}
-        onClick={onSelect}
+        // A card fully uncovered (nothing in front of it, so useDeck in Home.js
+        // has left it untransformed) opens its link from the title too, like its
+        // body; a card stacked or partly covered is brought to the front instead
+        onClick={(e) => activateTitle(e.currentTarget, e)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            onSelect();
+            activateTitle(e.currentTarget);
           }
         }}
         // Mouse only, so a tap on a phone doesn't leave the bar stuck on
@@ -107,7 +120,12 @@ export default function ProjectRow({ project, index, imageSide, onSelect }) {
         onFocus={(e) => e.currentTarget.matches(':focus-visible') && sweep.show()}
         onBlur={sweep.hide}
       >
-        <h3 className="v3-row-title">{title}</h3>
+        <h3 className="v3-row-title">
+          {title}
+          {/* Cards that open another site say so beside the title (2026-12-09), not
+              only in the link at the end of the text; ↗ means it leaves the site */}
+          {link?.external && <span className="v3-row-title-ext" aria-hidden="true"> {EXTERNAL_ARROW}</span>}
+        </h3>
         <Meta tag={tag} year={year} />
         {/* Last child, so the invert blends over the text */}
         <span ref={sweep.ref} className="v3-row-sweep" aria-hidden="true" />
@@ -116,7 +134,7 @@ export default function ProjectRow({ project, index, imageSide, onSelect }) {
         <div className="v3-row-media">
           {/* One large photo that steps through the project's photos */}
           {cardPhotos(project).length > 0
-            ? <CardSlideshow photos={cardPhotos(project)} title={title} />
+            ? <CardSlideshow photos={cardPhotos(project)} title={title} ratio={project.cardRatio} />
             // Stand-in until the card's photo is supplied (the design system's screens, 2026-12)
             : <div className="v3-card-slides v3-block-stub"><span className="v3-label">Card image to come</span></div>}
         </div>

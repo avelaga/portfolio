@@ -669,12 +669,6 @@ html.v3-menu-open {
   --row-bleed: 0px;
 }
 
-// Space after the last card, inside the section the cards stick within: lets the
-// last card arrive all the way and hold before the deck leaves
-.v3-deck-runout {
-  height: 35svh;
-}
-
 // Home.js measures where a card sits in the page, unstuck
 .v3-featured.is-measuring .v3-row {
   position: static;
@@ -706,6 +700,15 @@ html.v3-menu-open {
 .v3-row-header .v3-row-meta,
 .v3-row-header .v3-row-meta * {
   transition: color 0.7s ease;
+}
+
+// ↗ beside the title of a card that opens another site: the title's own size and
+// colour (it dims with the title on cards behind the front one), set a little
+// lighter so the name stays the stronger word
+.v3-row-title-ext {
+  font-family: $font-wide;
+  font-style: normal;
+  opacity: 0.8;
 }
 
 .v3-row.is-stacked .v3-row-header {
@@ -800,7 +803,8 @@ html.v3-menu-open {
   overflow: hidden;
   // Full column width even when its height is capped (the photos crop instead)
   width: 100%;
-  aspect-ratio: 3 / 2;
+  // A card made in another shape sets its own (the design system's banner)
+  aspect-ratio: var(--card-ratio, 3 / 2);
   max-height: 78svh;
   background: $surface;
 
@@ -1371,8 +1375,14 @@ body:has(.v3--gallery) {
     }
   }
 
-  .v3-block-subhead {
+  // Headings, white and bold at body size; label caps are for metadata only
+  .v3-decision-title {
     margin: 0;
+    font-family: $font-bold;
+    font-weight: normal;
+    font-size: 16px;
+    line-height: 1.3;
+    color: $text;
   }
 
   .v3-block-text {
@@ -1387,113 +1397,6 @@ body:has(.v3--gallery) {
       border-top: 1px dotted rgba(255, 255, 255, 0.55);
     }
   }
-}
-
-// ── Hierarchy trial (2026-12-09, HierarchyTrial.js, design system page only) ──
-// Steps 1-4 of the hierarchy audit, applied when the page has .is-hierarchy:
-// 1. Each line has one job: dotted lines only start a chapter; panels group by
-//    tone (one step up from the page), not by outline
-// 2. Item titles are headings (white, bold, body size), not grey label caps;
-//    the label caps are left for metadata only
-// 3. A spacing scale: tight inside a group, 40px between groups, 160px between
-//    chapters
-// 4. Order: title, then the lede; the AI note moves into the facts
-.v3-trial-only {
-  display: none !important;
-}
-
-.v3.is-hierarchy {
-  .v3-trial-only {
-    display: flex !important;
-  }
-
-  .v3-gallery-statement {
-    display: none;
-  }
-
-  // 1. Tone, not outline
-  .v3-overview {
-    border: 0;
-    background: $surface;
-  }
-
-  .v3-spec-rail {
-    border-left: 0;
-    background: #1b1b1b;
-  }
-
-  .v3-spec + .v3-spec {
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-  }
-
-  .v3-decisions {
-    gap: 16px;
-    border: 0;
-    background: none;
-
-    .v3-decision {
-      background: $surface;
-    }
-
-    .v3-decision + .v3-decision {
-      border: 0;
-    }
-  }
-
-  .v3-block-stub {
-    border: 0;
-    background: $surface;
-  }
-
-  // The band was a second tone on top of these; off in the trial
-  .v3-block-section--band {
-    background: none;
-    padding-top: 0;
-    margin-bottom: 0;
-  }
-
-  // 2. Item titles as headings
-  .v3-decision .v3-block-subhead {
-    font-family: $font-bold;
-    font-size: 16px;
-    letter-spacing: 0;
-    text-transform: none;
-    color: $text;
-  }
-
-  // 3. Spacing scale: chapters far apart, their titles a clear second tier
-  .v3-block-section {
-    padding-bottom: 160px;
-  }
-
-  .v3-block-section-title {
-    font-size: clamp(26px, 3vw, 40px);
-  }
-
-  .v3-block-section-header {
-    height: 76px;
-  }
-
-  .v3-decision {
-    gap: 10px;
-  }
-}
-
-// Dev-only trial switch. A tool, so plain readable type
-.v3-trial-switch {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 50;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 10px 12px;
-  background: #1c1c1c;
-  border: 1px solid #444;
-  color: #f2f2f2;
-  font: 13px/1.3 'Nimbus Sans', Arial, sans-serif;
-  cursor: pointer;
 }
 
 // Write-up opening (Lede): one plain sentence at display size, in the home intro's face
@@ -1563,6 +1466,62 @@ body:has(.v3--gallery) {
     text-decoration: underline;
     text-decoration-color: rgba(255, 255, 255, 0.35);
     text-underline-offset: 4px;
+  }
+}
+
+// The big image with its facts as a strip underneath (Plate): image and strip
+// share an edge, so they read as one object. Four facts in a row on desktop, two by
+// two on phones, divided by the home cards' dotted line
+.v3-plate {
+  display: flex;
+  flex-direction: column;
+
+  .v3-block-screenshot {
+    width: 100%;
+    max-height: none;
+  }
+}
+
+.v3-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border: 1px dotted rgba(255, 255, 255, 0.55);
+  border-top: 0;
+  background: $bg;
+
+  .v3-fact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 24px 20px;
+
+    & + .v3-fact {
+      border-left: 1px dotted rgba(255, 255, 255, 0.55);
+    }
+  }
+
+  dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(242, 242, 242, 0.85);
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .v3-fact {
+      padding: 16px;
+    }
+
+    .v3-fact:nth-child(3) {
+      border-left: 0;
+    }
+
+    .v3-fact:nth-child(n + 3) {
+      border-top: 1px dotted rgba(255, 255, 255, 0.55);
+    }
   }
 }
 
@@ -2433,12 +2392,6 @@ $rule: 1px dotted rgba(255, 255, 255, 0.55);
 // Only the narrowest phones (under 350px, e.g. iPhone SE 1st gen): the cart in
 // the header shows just its count
 @media (max-width: 349px) {
-  // and the footer links wrap instead of squeezing onto one line
-  .v3-footer .v3-footer-links {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 8px 20px;
-  }
 
   .v3-cart-label {
     display: none;
@@ -2601,8 +2554,6 @@ $rule: 1px dotted rgba(255, 255, 255, 0.55);
     padding-right: 0;
   }
 
-  // Footer links spread across the full width with even gaps, edge to edge, on
-  // one line (the merch policy links are too long for one, so they just wrap)
   // Galleries end flush on their last photo on phones; give the footer room
   .v3-gallery {
     padding-bottom: 36px;
@@ -2614,11 +2565,19 @@ $rule: 1px dotted rgba(255, 255, 255, 0.55);
     padding-top: 40px;
   }
 
+  // Footer links (2026-12-09): each link stays whole, and the row wraps onto a
+  // second line when they don't fit, every line centred. With five links, one
+  // line edge to edge broke "This site" in two
   .v3-footer-links {
-    width: 100%;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 24px;
+    // Narrow enough to always split three and two, never four and a lone link
+    max-width: 330px;
+
+    a {
+      white-space: nowrap;
+    }
   }
 
   .v3-slideshow-controls {
@@ -2645,4 +2604,110 @@ $rule: 1px dotted rgba(255, 255, 255, 0.55);
   border: 1px dotted $line;
   color: $muted;
   text-align: center;
+}
+
+// This site's earlier versions (/this-site, 2026-12-09): each is one link, its
+// screen with "Visit V2" centred over it. On hover the screen dims, pops off the
+// page like a home card's photo (the hard white offset), and the centred panel
+// fades and rises in. On touch screens, with no hover, the panel always shows,
+// without the dimming, so the screen stays visible.
+// Both versions in one frame: the same width, centred in the column, and the
+// same 16:9 shape (V2's 16:10 screenshot loses a sliver off the bottom, never
+// the top, where its header and featured work are)
+.v3-version {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  color: $text;
+  text-decoration: none;
+
+  .v3-block-screenshot {
+    width: 100%;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top;
+    box-shadow: 0 0 0 $text;
+    transition: box-shadow 0.5s ease-in-out;
+  }
+}
+
+// Covers the screen inside its 1px border
+.v3-version-label {
+  position: absolute;
+  inset: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: background-color 0.5s ease-in-out;
+}
+
+.v3-version-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 28px;
+  background: $bg;
+  border: 1px dotted rgba(255, 255, 255, 0.55);
+  transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
+
+.v3-version-year {
+  font-family: $font-wide;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $muted;
+}
+
+// The section titles' voice: display face, capitals
+.v3-version-visit {
+  font-family: $font-display;
+  font-size: clamp(20px, 2.4vw, 30px);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-version-panel {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .v3-version:hover,
+  .v3-version:focus-visible {
+    .v3-block-screenshot {
+      box-shadow: 10px 10px 0 $text;
+    }
+
+    .v3-version-label {
+      background-color: rgba(0, 0, 0, 0.55);
+    }
+
+    .v3-version-panel {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+// Phones: the screens are small and the panel always shows, so it stays compact
+@media (max-width: 600px) {
+  .v3-version-panel {
+    gap: 4px;
+    padding: 8px 14px;
+  }
+
+  .v3-version-year {
+    font-size: 10px;
+  }
+
+  .v3-version-visit {
+    font-size: 16px;
+  }
 }

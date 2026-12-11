@@ -11,7 +11,9 @@ import { srcSetFor } from "../lib/imageSizes";
 // after it had downloaded.
 // sizes: how wide the photo shows, so the browser can pick the phone-sized copy
 // when it's enough (defaults to the full window width)
-export default function FadeInOnLoad({ src, alt, cls = "", style={}, width, height, priority = false, sizes = "100vw" }) {
+// phoneSrc: a different image for phones (another shape, not just a smaller copy),
+// swapped in below 600px, where the v3 cards also turn portrait
+export default function FadeInOnLoad({ src, alt, cls = "", style={}, width, height, priority = false, sizes = "100vw", phoneSrc }) {
     const imgRef = useRef(null);
     const srcSet = srcSetFor(src);
 
@@ -26,8 +28,16 @@ export default function FadeInOnLoad({ src, alt, cls = "", style={}, width, heig
         e.target.classList.add("loaded");
     };
 
+    // Only the image that matches the screen is downloaded
+    const withPhone = (img) => phoneSrc ? (
+        <picture style={{ display: "contents" }}>
+            <source media="(max-width: 600px)" srcSet={srcSetFor(phoneSrc) || phoneSrc} sizes={srcSetFor(phoneSrc) && sizes} />
+            {img}
+        </picture>
+    ) : img;
+
     if (priority) {
-        return (
+        return withPhone(
             <img
                 src={src}
                 srcSet={srcSet}
@@ -42,7 +52,7 @@ export default function FadeInOnLoad({ src, alt, cls = "", style={}, width, heig
         );
     }
 
-    return (
+    return withPhone(
         <img
             ref={imgRef}
             src={src}

@@ -11,7 +11,8 @@ const SLIDE_MS = 1500;
 // of the screen. Never more than one card moving, and none for reduced motion.
 // Each photo is { src, phoneFocus }: phoneFocus is the object-position that
 // picks what stays in frame on phones (see cardPhotos in app/data/v3.js).
-export default function CardSlideshow({ photos, title }) {
+// `ratio` overrides the card's 3:2 on desktop for a photo made in another shape.
+export default function CardSlideshow({ photos, title, ratio }) {
   const ref = useRef(null);
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -71,18 +72,28 @@ export default function CardSlideshow({ photos, title }) {
   } : {};
 
   return (
-    <div ref={ref} className="v3-card-slides" {...hoverProps}>
-      {photos.map(({ src, phoneFocus }, i) => ((i === 1 && !near) || (i > 1 && !played)) ? null : (
-        <img
-          key={src}
-          src={src}
-          srcSet={srcSetFor(src)}
-          style={phoneFocus ? { '--phone-focus': phoneFocus } : undefined}
-          alt={i === 0 ? title : ''}
-          loading="lazy"
-          className={i === active ? 'is-active' : undefined}
-        />
-      ))}
+    <div ref={ref} className="v3-card-slides" style={ratio ? { '--card-ratio': ratio } : undefined} {...hoverProps}>
+      {photos.map(({ src, phoneFocus, phoneSrc }, i) => {
+        if ((i === 1 && !near) || (i > 1 && !played)) return null;
+        const img = (
+          <img
+            key={src}
+            src={src}
+            srcSet={srcSetFor(src)}
+            style={phoneFocus ? { '--phone-focus': phoneFocus } : undefined}
+            alt={i === 0 ? title : ''}
+            loading="lazy"
+            className={i === active ? 'is-active' : undefined}
+          />
+        );
+        // Phones (the 600px breakpoint where cards turn 4:5, v3.scss) get the phone version
+        return phoneSrc ? (
+          <picture key={src}>
+            <source media="(max-width: 600px)" srcSet={srcSetFor(phoneSrc) || phoneSrc} />
+            {img}
+          </picture>
+        ) : img;
+      })}
     </div>
   );
 }

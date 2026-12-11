@@ -4,31 +4,40 @@ Open items before launch. Items marked **(Claude)** are build tasks; the rest ne
 
 The main jobs: **content**, **the Fourthwall domain move**, and **launching** (merge and deploy). Design and layout are final. The rest supports them.
 
+## Before merging `design-engineer` (2026-12-09)
+
+Four pieces left; everything else on the branch is ready, including the analytics fixes (which start counting correctly only once this is deployed). Details for each are in section 1.
+- [ ] **Biorce Design System** (`/biorce-design-system`): real screens in place of the stubs (done 2026-12-10: split mosaic lead is the one image; a Storybook screenshot was tried and removed), copy in your own words, the two inferred lines checked, share image
+- [ ] **Spool**: its GitHub README read as a stranger would (it's the card's landing page now), screenshots current, phone crop at `/dev/cards`
+- [ ] **Pebble**: the same README pass, newer screenshots (Rebuild button, private posts; not a test post), phone crop at `/dev/cards`
+- [ ] **This site** (`/this-site`, cut down to an intro plus V2 and V1, 2026-12-09): the two intro lines in your own words, share image
+- [ ] Then commit, merge and deploy, and open `abhi.work/?notrack` on your own browsers
+
 ## 1. Content
 
 **Design engineer shift** (2026-12-06, branch `design-engineer`; why in `V3-ethos.md`, change log)
 - [x] **(Claude)** Ethos: goal, jobs and voice now lean toward design engineering hiring managers
-- [x] **(Claude)** New card order (Biorce Design System, Pebble, Spool, Photo portfolio, Miami Vice, User Void, YouTube, TWMY, Indulgent). Editorial and Drumming are off the stack, with pages kept, pages kept but unlinked (back links "← Home")
+- [x] **(Claude)** New card order, revised 2026-12-10 for the LinkedIn post: Biorce Design System, Photo portfolio, YouTube, Miami Vice, User Void, Pebble, Spool, TWMY, Indulgent. Editorial and Drumming are off the stack, with pages kept, pages kept but unlinked (back links "← Home")
 - [x] **(Claude)** Pebble and Spool restored as standalone pages (since 2026-12-09 their cards link straight to GitHub instead; the pages stay in the code, unlinked); `/software` page deleted (redirects home since 2026-12-09); Thumbmock and Dime no longer on the site
 - [x] **(Claude)** Biorce Design System card and page (`/biorce-design-system`, Software · 2026, no label), screens stubbed
-- [x] **(Claude)** "How this site was built" (`/this-site`), linked from the footer, with a live hover-sweep demo
+- [x] **(Claude)** "How this site was built" (`/this-site`), linked from the footer, with a live hover-sweep demo. **Cut down 2026-12-09** to "This site": two intro lines, then V2 and V1, each screen a link, with "Visit V2 ↗" centred over it on hover. The sweep demo, the decision write-ups and the V3 screenshot are gone
 - [x] Home intro chosen and in: "I'm a design engineer, building interfaces and design systems in Austin, TX. I also make albums and photographs, and lately I'm documenting my car build on YouTube."
 - [x] **(Claude)** About: contact form replaced by hi@abhi.work; `/api/contact` deleted
 - [ ] **(Abhi)** Optional: remove `RESEND_API_KEY` and `CONTACT_TO_EMAIL` from Vercel (nothing uses them now)
 - [ ] **(Abhi)** About bio still opens "I'm a creative and software engineer"; consider matching the home intro's "design engineer"
 - [ ] **(Abhi)** Resume headline: "Design Engineer", to match the intro (job entries keep their real titles)
-- [ ] **(Abhi)** Design system screens into `public/images/software/biorce-design-system/`: your all-components graphic (page lead and home card), then Storybook (tokens; light vs dark; keyboard focus; a JSDoc or llms.txt; a PR review against Figma; the changelog), Aika if allowed. Swap each `stub` for `screenshot` in `DesignSystem.js` and set the card's `lead` in `v3.js`
-- [ ] **(Abhi)** Hierarchy trial on the Biorce Design System page (2026-12-09; "Hierarchy trial" checkbox bottom-right, dev only, `HierarchyTrial.js`, `.is-hierarchy` in v3.scss): each line one job (tone instead of outlines), decision titles as white bold headings, a spacing scale, the AI note moved into the facts. Keep it (then roll it out to the other write-ups and remove the switch) or drop it. Tone ramp and an accent colour (Miata teal or LED blue) are separate, later decisions
+- [ ] **(Abhi)** Design system screens into `public/images/software/biorce-design-system/`: your all-components graphic (done 2026-12-10: dark mosaic on the home card, split mosaic as the page lead, portrait versions on phones; fix the near-black "Study details" heading in the portrait export), then Storybook (tokens; light vs dark; keyboard focus; a JSDoc or llms.txt; a PR review against Figma; the changelog), Aika if allowed. Swap each `stub` for `screenshot` in `DesignSystem.js`
+- [ ] **(Abhi)** Ask Biorce if the public Storybook (biorce-ui-main.dev.biorce.eu) can be linked from the page; if yes, add "Storybook ↗" to the facts panel
+- [x] Hierarchy trial on the Biorce Design System page: settled by the 2026-12-10 redesign (headings and the AI note in the facts kept; tone panels dropped; switch removed)
 - [ ] **(Abhi)** Commit the `design-engineer` branch: nothing on it is committed yet, including the earlier uncommitted Software-page work it started from
-- [ ] **Live demos on subdomains** (2026-12-09, after Michael Kolesidis's site, where each card opens the live project on his own domain). Once one is up, its card links to the demo instead of GitHub, and the demo links to the repo:
+- [ ] **Live demos on subdomains** (2026-12-09, after Michael Kolesidis's site, where each card opens the live project on his own domain). Once one is up, its card links to the demo instead of GitHub, the demo links to the repo, and the card moves back up the stack (it was lowered to 6th and 7th on 2026-12-10 until then):
   - [ ] `spool.abhi.work`: a public Spool with a curated sample of film rolls (no private frames). Deploy it separately from the Raspberry Pi and NAS (e.g. Vercel), with the sample bundled; never expose the home instance. Highest impact: engineering and photography in one link
   - [ ] `pebble.abhi.work`: a demo instance (`node scripts/setup.js --prefix=demo`) with a shared demo login, uploads off or capped, and a nightly reset to seed posts
 - [ ] **(Abhi)** Pebble and Spool now land on GitHub: read both READMEs as a stranger would (they're the landing pages now), and make sure the screenshots near the top are current
-- [ ] **(Abhi)** Check the new write-up template's drafted bits (2026-12-09): the four ledes, and the spec rails' facts (Pebble's stack and "In use on a client's blog"; Spool's stack and "Runs on"; the design system's Company, Scale and Status; this site's stack and versions)
+- [ ] **(Abhi)** Check the new write-up template's drafted bits (2026-12-09): the four ledes, and the spec rails' facts (Pebble's stack and "In use on a client's blog"; Spool's stack and "Runs on"; the design system's new lede and facts strip (Started, Scale "80+ components", Stack, How))
 - [ ] **(Abhi)** Design system copy is drafted from your answers (2026-12-06); rewrite it in your own words, and check the two lines that are my inference: "the third tier stays small on purpose" and "an agent that can see what already exists reaches for it"
-- [ ] **(Abhi)** `/this-site` copy is drafted from the ethos; rewrite it in your own words. Five screens are stubbed (card stack mid-scroll, stuck back link, inverting header, montage with caption, `/dev/hero`)
 - [ ] **(Abhi)** Spool copy is still the README draft from 2026-11-09
-- [ ] Share images to crop at `/dev/og`: `biorce-design-system.jpg`, `spool.jpg`, `this-site.jpg` (none exist yet). `pebble.jpg` is back under its own name
+- [ ] Share images to crop at `/dev/og` (`biorce-design-system.jpg` done 2026-12-10 from the wide split mosaic): `spool.jpg`, `this-site.jpg` (none exist yet). `pebble.jpg` is back under its own name
 - [ ] Phone crops at `/dev/cards` for the Pebble and Spool cards (the old Software card's crops for Thumbmock and Dime will drop out on the next save)
 - [x] **(Claude)** Home cards are now a deck of whole, outlined cards receding in 3D (replaces the title-bar stack and content trimming)
 - [ ] **(Abhi)** Try the card deck on a real iPhone (momentum scrolling) and in Safari

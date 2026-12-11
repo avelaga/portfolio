@@ -62,8 +62,8 @@ export function WideVideo({ src, poster, label }) {
 
 // A screen from a piece of software, shown whole (never cropped like WidePhoto)
 // with a 1px line around it: a sheet on the dark page, like the resume
-export function Screenshot({ src, alt, priority }) {
-  return <FadeInOnLoad src={src} alt={alt} cls="v3-block-screenshot" priority={priority} sizes="(max-width: 1440px) 100vw, 1360px" />;
+export function Screenshot({ src, alt, priority, phoneSrc }) {
+  return <FadeInOnLoad src={src} alt={alt} cls="v3-block-screenshot" priority={priority} phoneSrc={phoneSrc} sizes="(max-width: 1440px) 100vw, 1360px" />;
 }
 
 // For pages where the words carry the project and the screens back them up
@@ -129,10 +129,30 @@ export function Decisions({ items }) {
     <div className="v3-decisions">
       {items.map((d) => (
         <div key={d.title} className="v3-decision">
-          <h3 className="v3-label v3-block-subhead">{d.title}</h3>
+          {/* A heading, not label caps: the caps are kept for metadata (2026-12-10) */}
+          <h3 className="v3-decision-title">{d.title}</h3>
           <p className="v3-block-text">{d.text}</p>
         </div>
       ))}
+    </div>
+  );
+}
+
+// The page's one big image with its facts attached underneath as a strip, like a
+// caption plate (design system page, 2026-12-10): one unit, read together, so the
+// facts take one row instead of a panel of their own. `facts` is [label, value].
+export function Plate({ screenshot, facts }) {
+  return (
+    <div className="v3-plate">
+      <Screenshot {...screenshot} />
+      <dl className="v3-facts">
+        {facts.map(([label, value]) => (
+          <div key={label} className="v3-fact">
+            <dt className="v3-label">{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

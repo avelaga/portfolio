@@ -57,16 +57,33 @@ function useDeck(sectionRef) {
       }
     };
 
-    update();
+    // The page must scroll far enough for the last card to arrive all the way, or
+    // the deck rests half-transitioned at the bottom. Usually it already does; on
+    // some window sizes it falls a little short, so add exactly the missing room
+    // after the last card (never more, which would read as a pause before the footer)
+    const runout = section.querySelector('.v3-deck-runout');
+    const fitRunout = () => {
+      runout.style.height = '0px';
+      const last = rows[rows.length - 1];
+      section.classList.add('is-measuring');
+      const arrive = pageTop(last) - (parseFloat(getComputedStyle(last).top) || 0);
+      section.classList.remove('is-measuring');
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      runout.style.height = `${Math.max(0, Math.ceil(arrive - maxScroll))}px`;
+    };
+
+    const relayout = () => { fitRunout(); update(); };
+    relayout();
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', relayout);
     // Card heights change as photos load, which moves every arrival point
-    const observer = new ResizeObserver(update);
+    const observer = new ResizeObserver(relayout);
     observer.observe(section);
     return () => {
       window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('resize', relayout);
       observer.disconnect();
+      runout.style.height = '';
       rows.forEach((row) => { row.style.transform = ''; row.style.opacity = ''; });
     };
   }, [sectionRef]);
@@ -150,8 +167,8 @@ export default function Home() {
             onSelect={() => scrollToRow(featuredRef.current, i)}
           />
         ))}
-        {/* Run-out after the last card, so it can settle fully at the front of the
-            deck before the whole deck scrolls away together */}
+        {/* Just enough room for the last card to settle fully in front: zero on most
+            screens (useDeck sets the height), so there's no pause before the footer */}
         <div className="v3-deck-runout" aria-hidden="true" />
       </section>
 

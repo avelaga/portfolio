@@ -27,8 +27,9 @@ export const elsewhereLinks = [
   { label: 'This site', href: '/this-site', internal: true },
 ];
 
-// The home card stack, in order (2026-12-06): the design engineering work first,
-// then the creative archive it comes from. Spool leads into Photo portfolio.
+// The home card stack, in order (2026-12-10): the design system first, then the
+// two biggest creative bodies of work. Pebble and Spool sit mid-stack until
+// they have live demos (spool.abhi.work, pebble.abhi.work), then can move back up.
 // Track Dog Racing (tag 'Client') stays out until its site ships.
 export const projects = [
   {
@@ -40,8 +41,60 @@ export const projects = [
     title: 'Biorce Design System',
     description: 'The design system I built from scratch at Biorce, used across our clinical trial platform.',
     link: { label: 'View', href: '/biorce-design-system' },
-    lead: null,
+    // The component mosaic (2026-12-10). Shown at its own wide shape on desktop, as
+    // a composed graphic shouldn't be cropped, and swapped for the
+    // portrait version on phones, which is exactly the phone card's 4:5
+    lead: '/images/software/biorce-design-system/card-banner.webp',
+    cardRatio: '12 / 5',
+    phoneLead: '/images/software/biorce-design-system/card-portrait.webp',
     images: [],
+  },
+  {
+    id: 'portfolio',
+    tag: 'Photo',
+    year: null,
+    title: 'Photo portfolio',
+    description: 'Selected works spanning photo series, portraits, night, and architectural photography.',
+    link: { label: 'View', href: '/portfolio' },
+    lead: '/images/photos/portfolio/p6.webp',
+    images: ['/images/photos/portfolio/p15.webp', '/images/photos/portfolio/p14.webp', '/images/photos/portfolio/p13.webp', '/images/photos/portfolio/p1.webp'],
+  },
+  {
+    id: 'youtube',
+    tag: 'Video',
+    year: '2025–now',
+    title: 'YouTube',
+    description: 'A channel documenting the repair and modification of my supercharged Mazda Miata.',
+    link: { label: 'YouTube', href: 'https://www.youtube.com/@abhi.velaga/', external: true },
+    lead: '/images/youtube/welding-under-carport.webp',
+    images: [
+      '/images/youtube/engine-out-on-pallet.webp',
+      '/images/youtube/engine-on-crane.webp',
+      '/images/youtube/miata-and-me.webp',
+      '/images/youtube/welding-sparks-closeup.webp',
+      '/images/youtube/grinding-under-carport.webp',
+      '/images/youtube/grinding-at-night.webp',
+    ],
+  },
+  {
+    id: 'miami-vice',
+    tag: 'Photo',
+    year: '2018–19',
+    title: 'Miami Vice Fever Dream',
+    description: 'A conceptual photo series that explores a college house and blurs the lines between reality and imagination.',
+    link: { label: 'View', href: '/miamivice' },
+    lead: '/images/photos/miami/miami1.webp',
+    images: ['/images/photos/miami/miami3.webp', '/images/photos/miami/miami4.webp', '/images/photos/miami/miami5.webp', '/images/photos/miami/miami6.webp'],
+  },
+  {
+    id: 'user-void',
+    tag: 'Photo',
+    year: '2019',
+    title: 'User Void',
+    description: 'A photo series that documents a group of computer science students, illuminating a community rarely seen by outsiders.',
+    link: { label: 'View', href: '/uservoid' },
+    lead: '/images/photos/uservoid/uservoid2.webp',
+    images: ['/images/photos/uservoid/uservoid8.webp', '/images/photos/uservoid/uservoid9.webp', '/images/photos/uservoid/uservoid1.webp', '/images/photos/uservoid/uservoid6.webp'],
   },
   {
     id: 'pebble',
@@ -67,53 +120,6 @@ export const projects = [
     link: { label: 'GitHub', href: 'https://github.com/avelaga/spool', external: true },
     lead: '/images/software/spool/card-grid.webp',
     images: ['/images/software/spool/card-rolls.webp'],
-  },
-  {
-    id: 'portfolio',
-    tag: 'Photo',
-    year: null,
-    title: 'Photo portfolio',
-    description: 'Selected works spanning photo series, portraits, night, and architectural photography.',
-    link: { label: 'View', href: '/portfolio' },
-    lead: '/images/photos/portfolio/p6.webp',
-    images: ['/images/photos/portfolio/p15.webp', '/images/photos/portfolio/p14.webp', '/images/photos/portfolio/p13.webp', '/images/photos/portfolio/p1.webp'],
-  },
-  {
-    id: 'miami-vice',
-    tag: 'Photo',
-    year: '2018–19',
-    title: 'Miami Vice Fever Dream',
-    description: 'A conceptual photo series that explores a college house and blurs the lines between reality and imagination.',
-    link: { label: 'View', href: '/miamivice' },
-    lead: '/images/photos/miami/miami1.webp',
-    images: ['/images/photos/miami/miami3.webp', '/images/photos/miami/miami4.webp', '/images/photos/miami/miami5.webp', '/images/photos/miami/miami6.webp'],
-  },
-  {
-    id: 'user-void',
-    tag: 'Photo',
-    year: '2019',
-    title: 'User Void',
-    description: 'A photo series that documents a group of computer science students, illuminating a community rarely seen by outsiders.',
-    link: { label: 'View', href: '/uservoid' },
-    lead: '/images/photos/uservoid/uservoid2.webp',
-    images: ['/images/photos/uservoid/uservoid8.webp', '/images/photos/uservoid/uservoid9.webp', '/images/photos/uservoid/uservoid1.webp', '/images/photos/uservoid/uservoid6.webp'],
-  },
-  {
-    id: 'youtube',
-    tag: 'Video',
-    year: '2025–now',
-    title: 'YouTube',
-    description: 'A channel documenting the repair and modification of my supercharged Mazda Miata.',
-    link: { label: 'YouTube', href: 'https://www.youtube.com/@abhi.velaga/', external: true },
-    lead: '/images/youtube/welding-under-carport.webp',
-    images: [
-      '/images/youtube/engine-out-on-pallet.webp',
-      '/images/youtube/engine-on-crane.webp',
-      '/images/youtube/miata-and-me.webp',
-      '/images/youtube/welding-sparks-closeup.webp',
-      '/images/youtube/grinding-under-carport.webp',
-      '/images/youtube/grinding-at-night.webp',
-    ],
   },
   {
     id: 'the-world-misses-you',
@@ -168,7 +174,12 @@ export const pageOnlyProjects = [
 // card crops to 4:5, which can cut a subject out, so each photo can have its own
 // crop position, set at /dev/cards (dev server only, saves to card-focus.json)
 export const cardPhotos = (project) =>
-  [project.lead, ...project.images].filter(Boolean).map((src) => ({ src, phoneFocus: cardFocus[src] }));
+  [project.lead, ...project.images].filter(Boolean).map((src, i) => ({
+    src,
+    phoneFocus: cardFocus[src],
+    // A lead can have its own phone version (a different shape, not just a crop)
+    phoneSrc: i === 0 && project.lead ? project.phoneLead : undefined,
+  }));
 
 // Hero slides. Abhi's final picks (v3-assets/hero/picks, not shipped) are copied
 // uncompressed into public/hero-preview/ (gitignored), chosen and ordered at
