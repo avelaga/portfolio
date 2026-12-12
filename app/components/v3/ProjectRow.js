@@ -134,7 +134,7 @@ export default function ProjectRow({ project, index, imageSide, onSelect }) {
         <div className="v3-row-media">
           {/* One large photo that steps through the project's photos */}
           {cardPhotos(project).length > 0
-            ? <CardSlideshow photos={cardPhotos(project)} title={title} ratio={project.cardRatio} />
+            ? <CardSlideshow photos={cardPhotos(project)} title={title} />
             // Stand-in until the card's photo is supplied (the design system's screens, 2026-12)
             : <div className="v3-card-slides v3-block-stub"><span className="v3-label">Card image to come</span></div>}
         </div>

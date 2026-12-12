@@ -41,12 +41,10 @@ export const projects = [
     title: 'Biorce Design System',
     description: 'The design system I built from scratch at Biorce, used across our clinical trial platform.',
     link: { label: 'View', href: '/biorce-design-system' },
-    // The component mosaic (2026-12-10). Shown at its own wide shape on desktop, as
-    // a composed graphic shouldn't be cropped, and swapped for the
-    // portrait version on phones, which is exactly the phone card's 4:5
-    lead: '/images/software/biorce-design-system/card-banner.webp',
-    cardRatio: '12 / 5',
-    phoneLead: '/images/software/biorce-design-system/card-portrait.webp',
+    // The component mosaic (2026-12-11), made at the cards' own shapes: 3:2 for
+    // desktop and 4:5 for phones, so nothing is cropped on either
+    lead: '/images/software/biorce-design-system/card.webp',
+    phoneLead: '/images/software/biorce-design-system/card-phone.webp',
     images: [],
   },
   {

@@ -774,7 +774,8 @@ html.v3-menu-open {
 
 // Desktop hover: a solid white block, hidden right behind the photo, slides out
 // down and to the right, so the photo pops off the page (a hard offset, not a
-// soft shadow). Mouse only; the slideshow also plays while hovered.
+// soft shadow). Mouse only. The slideshow no longer waits for a hover: it plays
+// on the front card of the deck (CardSlideshow.js).
 // Drawn as a hard shadow on the photo itself, so it always matches its size.
 // The music pages' release covers pop the same way when their link is hovered.
 @media (hover: hover) and (pointer: fine) {
@@ -803,8 +804,7 @@ html.v3-menu-open {
   overflow: hidden;
   // Full column width even when its height is capped (the photos crop instead)
   width: 100%;
-  // A card made in another shape sets its own (the design system's banner)
-  aspect-ratio: var(--card-ratio, 3 / 2);
+  aspect-ratio: 3 / 2;
   max-height: 78svh;
   background: $surface;
 
@@ -830,6 +830,17 @@ html.v3-menu-open {
   align-items: flex-start;
   gap: 16px;
   max-width: 460px;
+}
+
+// Side by side (2026-12-11): the text is centred on the photo's height, so the
+// spare space splits evenly above and below and reads as placed, not left over.
+// Not pinned to the bottom: in the deck the next card covers a card's bottom
+// first, so a link there was the first thing hidden. Stacked below 900px, the
+// text simply follows the photo.
+@media (min-width: 901px) {
+  .v3-row-text {
+    align-self: center;
+  }
 }
 
 // Type and year as one quiet line of spaced caps, so it doesn't read as a button
@@ -1357,45 +1368,22 @@ body:has(.v3--gallery) {
   background: $surface;
 }
 
-// Decisions side by side (Decisions): one panel, columns divided by dotted rules
-.v3-decisions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px dotted rgba(255, 255, 255, 0.55);
+// Body text on its own (BodyText panel): the page colour behind it hides the dot
+// grid, and the padding is pulled back out with a negative margin so the words
+// still line up with the image's left edge
+.v3-text-panel {
+  align-self: flex-start;
+  margin-left: -24px;
+  padding: 20px 24px;
   background: $bg;
-
-  .v3-decision {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 24px;
-
-    & + .v3-decision {
-      border-left: 1px dotted rgba(255, 255, 255, 0.55);
-    }
-  }
-
-  // Headings, white and bold at body size; label caps are for metadata only
-  .v3-decision-title {
-    margin: 0;
-    font-family: $font-bold;
-    font-weight: normal;
-    font-size: 16px;
-    line-height: 1.3;
-    color: $text;
-  }
 
   .v3-block-text {
     margin: 0;
   }
 
   @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-
-    .v3-decision + .v3-decision {
-      border-left: 0;
-      border-top: 1px dotted rgba(255, 255, 255, 0.55);
-    }
+    margin-left: -16px;
+    padding: 16px;
   }
 }
 
@@ -1466,62 +1454,6 @@ body:has(.v3--gallery) {
     text-decoration: underline;
     text-decoration-color: rgba(255, 255, 255, 0.35);
     text-underline-offset: 4px;
-  }
-}
-
-// The big image with its facts as a strip underneath (Plate): image and strip
-// share an edge, so they read as one object. Four facts in a row on desktop, two by
-// two on phones, divided by the home cards' dotted line
-.v3-plate {
-  display: flex;
-  flex-direction: column;
-
-  .v3-block-screenshot {
-    width: 100%;
-    max-height: none;
-  }
-}
-
-.v3-facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  border: 1px dotted rgba(255, 255, 255, 0.55);
-  border-top: 0;
-  background: $bg;
-
-  .v3-fact {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 18px 24px 20px;
-
-    & + .v3-fact {
-      border-left: 1px dotted rgba(255, 255, 255, 0.55);
-    }
-  }
-
-  dd {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.5;
-    color: rgba(242, 242, 242, 0.85);
-  }
-
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    .v3-fact {
-      padding: 16px;
-    }
-
-    .v3-fact:nth-child(3) {
-      border-left: 0;
-    }
-
-    .v3-fact:nth-child(n + 3) {
-      border-top: 1px dotted rgba(255, 255, 255, 0.55);
-    }
   }
 }
 

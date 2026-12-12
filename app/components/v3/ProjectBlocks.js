@@ -121,42 +121,6 @@ export function Details({ items }) {
   );
 }
 
-// A few decisions side by side in one panel, columns divided by the dotted line:
-// each a small title and a short paragraph. Prose, not feature tiles (no icons,
-// no taglines). Stacks on phones.
-export function Decisions({ items }) {
-  return (
-    <div className="v3-decisions">
-      {items.map((d) => (
-        <div key={d.title} className="v3-decision">
-          {/* A heading, not label caps: the caps are kept for metadata (2026-12-10) */}
-          <h3 className="v3-decision-title">{d.title}</h3>
-          <p className="v3-block-text">{d.text}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// The page's one big image with its facts attached underneath as a strip, like a
-// caption plate (design system page, 2026-12-10): one unit, read together, so the
-// facts take one row instead of a panel of their own. `facts` is [label, value].
-export function Plate({ screenshot, facts }) {
-  return (
-    <div className="v3-plate">
-      <Screenshot {...screenshot} />
-      <dl className="v3-facts">
-        {facts.map(([label, value]) => (
-          <div key={label} className="v3-fact">
-            <dt className="v3-label">{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
 // Two screens side by side, tops aligned: a wide one taking two thirds and a
 // tall one a third, so their shapes balance and neither leaves empty space
 // (Pebble, 2026-12-09). Stacks on phones.
@@ -208,8 +172,12 @@ export function PhotoPair({ photos }) {
   );
 }
 
-export function BodyText({ children }) {
-  return <p className="v3-block-text">{children}</p>;
+// panel: on a solid patch of the page colour, so the dot grid doesn't sit behind
+// the letters (2026-12-09). No outline (2026-12-12): a lone block has nothing to
+// be grouped against, so the line was doing no work
+export function BodyText({ panel, children }) {
+  const text = <p className="v3-block-text">{children}</p>;
+  return panel ? <div className="v3-text-panel">{text}</div> : text;
 }
 
 export function Releases({ releases }) {

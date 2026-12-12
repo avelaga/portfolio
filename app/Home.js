@@ -24,6 +24,15 @@ function useDeck(sectionRef) {
     // Position on the page without transforms (sticky offsets included)
     const pageTop = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
 
+    // The card in front, announced to the card slideshows (CardSlideshow.js), which
+    // play only on that card. Sent only when it changes
+    let lastFront;
+    const announceFront = (id) => {
+      if (id === lastFront) return;
+      lastFront = id;
+      window.dispatchEvent(new CustomEvent('v3:front-card', { detail: id }));
+    };
+
     const update = () => {
       const css = getComputedStyle(section);
       const slots = parseInt(css.getPropertyValue('--deck-slots'), 10) || 3;
@@ -55,6 +64,22 @@ function useDeck(sectionRef) {
         row.classList.toggle('is-stacked', depth >= 0.5);
         depth += arrived[i];
       }
+
+      // The front card is the last one at least halfway over the card before it.
+      // It counts only while at least half its photo is on screen (not yet while
+      // the hero fills the window, nor once the footer has pushed it off)
+      let front = 0;
+      for (let j = rows.length - 1; j > 0; j--) {
+        if (arrived[j] >= 0.5) { front = j; break; }
+      }
+      const media = rows[front].querySelector('.v3-card-slides');
+      let frontId = null;
+      if (media) {
+        const r = media.getBoundingClientRect();
+        const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+        if (seen >= r.height / 2) frontId = rows[front].id;
+      }
+      announceFront(frontId);
     };
 
     // The page must scroll far enough for the last card to arrive all the way, or
@@ -83,6 +108,7 @@ function useDeck(sectionRef) {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', relayout);
       observer.disconnect();
+      announceFront(null);
       runout.style.height = '';
       rows.forEach((row) => { row.style.transform = ''; row.style.opacity = ''; });
     };
