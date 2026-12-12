@@ -46,18 +46,30 @@ function useDeck(sectionRef) {
         const travel = rows[j - 1].offsetHeight + gap;
         return Math.min(1, Math.max(0, (top + travel - (pageTop(row) - scroll)) / travel));
       });
+      // At the very bottom the page scrolls past the last card's arrival to show
+      // the footer. Sticky cards can't leave their section, so its bottom edge then
+      // pushes each card up, by an amount that depends on the card's height. Cards
+      // differ in height on phones, so the last one rose over the strips behind it
+      // (2026-12-12). Measure each card's push and make up the difference, so the
+      // deck rises as one
+      const holder = rows[0].parentElement;
+      const contentBottom = holder.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(holder).paddingBottom) || 0);
+      const pushed = rows.map((row) => Math.max(0, top + row.offsetHeight + gap - contentBottom));
+      const deckPush = Math.max(...pushed);
+
       let depth = 0;
       for (let i = rows.length - 1; i >= 0; i--) {
         const row = rows[i];
+        const lift = deckPush - pushed[i];
         if (depth > 0.001) {
           // Each card behind is 4% smaller than the one in front, so its title strip
           // is that much shorter too: rise by the sum of the shrunk strips
           // (d - 0.02·d·(d+1) strips), or the photo beneath peeks out under it
           const d = Math.min(depth, slots + 1);
-          row.style.transform = `translateY(${-(d - 0.02 * d * (d + 1)) * step}px) scale(${Math.max(0.8, 1 - depth * 0.04)})`;
+          row.style.transform = `translateY(${-(d - 0.02 * d * (d + 1)) * step - lift}px) scale(${Math.max(0.8, 1 - depth * 0.04)})`;
           row.style.opacity = String(Math.min(1, Math.max(0, slots + 1 - depth)));
         } else {
-          row.style.transform = '';
+          row.style.transform = lift > 0.5 ? `translateY(${-lift}px)` : '';
           row.style.opacity = '';
         }
         // Only the front card's title stays bright
